@@ -15,7 +15,7 @@ use tokio::time::Instant;
 
 use crate::config::{ConfigIssue, FimProvider, PluginConfig};
 use crate::context::ContextEngine;
-use crate::document::{parse_changes, DocumentStore};
+use crate::document::{parse_changes, DocumentState, DocumentStore};
 use crate::fim::{FimClient, FimError, FimRequest, FimResponse, SessionStats};
 use crate::i18n::UiLocale;
 use crate::postprocess::{
@@ -39,6 +39,13 @@ const API_KEY_RECHECK_COOLDOWN: Duration = Duration::from_secs(2);
 /// status bar automatically even when Winc does not emit `winc/settingsChanged` for secrets.
 const API_KEY_POLL_INTERVAL: Duration = Duration::from_secs(5);
 const API_KEY_POLL_MAX_TICKS: u8 = 60;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TriggerPacing {
+    Fast,
+    Normal,
+    SuppressForLsp,
+}
 
 #[derive(Debug, Clone)]
 struct CursorState {
@@ -734,26 +741,44 @@ impl Engine {
             self.update_status();
         }
 
-        // Keep prefix-eating in lockstep with Winc's native Document::follow_ghost.
-        if let (Some(ghost), Some((insert_pos, inserted))) =
-            (self.active_ghost.as_ref(), single_insert.as_ref())
-        {
-            match ghost.follow_single_insert(doc_id, revision, *insert_pos, inserted) {
-                GhostAdvance::MatchedRemaining(next_ghost) => {
-                    let next_pos = next_ghost.position;
-                    self.active_ghost = Some(next_ghost);
-                    self.cursor = Some(CursorState {
-                        document: doc_id,
-                        revision,
-                        position: next_pos,
-                        has_selection: false,
-                        multi_cursor: false,
-                    });
-                    self.pending_trigger = None;
-                    return;
-                }
-                GhostAdvance::Completed | GhostAdvance::Mismatch => {
+        let single_insert_info = single_insert.map(|(insert_pos, inserted)| {
+            let normalized = normalize_lf(&inserted);
+            let new_pos = advance_position(insert_pos, &normalized);
+            let pacing = self.classify_trigger_pacing(doc_id, new_pos, &normalized);
+            (insert_pos, inserted, new_pos, pacing)
+        });
+
+        // Keep prefix-eating in lockstep with Winc's native Document::follow_ghost,
+        // except when yielding to an active LSP completion point (where any leftover ghost
+        // text must be cleared so it does not steal Tab from the LSP popup).
+        if let Some((insert_pos, ref inserted, new_pos, pacing)) = single_insert_info {
+            if pacing == TriggerPacing::SuppressForLsp {
+                if self
+                    .active_ghost
+                    .as_ref()
+                    .is_some_and(|g| g.document == doc_id)
+                {
                     self.active_ghost = None;
+                    self.rpc.set_ghost_text(doc_id, revision, new_pos, "");
+                }
+            } else if let Some(ghost) = self.active_ghost.as_ref() {
+                match ghost.follow_single_insert(doc_id, revision, insert_pos, inserted) {
+                    GhostAdvance::MatchedRemaining(next_ghost) => {
+                        let next_pos = next_ghost.position;
+                        self.active_ghost = Some(next_ghost);
+                        self.cursor = Some(CursorState {
+                            document: doc_id,
+                            revision,
+                            position: next_pos,
+                            has_selection: false,
+                            multi_cursor: false,
+                        });
+                        self.pending_trigger = None;
+                        return;
+                    }
+                    GhostAdvance::Completed | GhostAdvance::Mismatch => {
+                        self.active_ghost = None;
+                    }
                 }
             }
         } else if self
@@ -766,9 +791,7 @@ impl Engine {
 
         self.cancel_in_flight();
 
-        if let Some((insert_pos, inserted)) = single_insert {
-            let new_pos = advance_position(insert_pos, &normalize_lf(&inserted));
-            let fast = is_fast_trigger(&inserted);
+        if let Some((_, _, new_pos, pacing)) = single_insert_info {
             self.cursor = Some(CursorState {
                 document: doc_id,
                 revision,
@@ -778,7 +801,7 @@ impl Engine {
             });
             self.awaiting_selection_for = None;
             self.maybe_refresh_api_key();
-            self.schedule_trigger(doc_id, revision, new_pos, false, fast);
+            self.schedule_trigger(doc_id, revision, new_pos, false, pacing);
         } else if inserted_any {
             self.pending_trigger = None;
             self.awaiting_selection_for = Some((doc_id, revision));
@@ -855,7 +878,7 @@ impl Engine {
         if self.awaiting_selection_for == Some((doc_id, revision)) {
             self.awaiting_selection_for = None;
             if !has_selection && !multi_cursor {
-                self.schedule_trigger(doc_id, revision, head, false, false);
+                self.schedule_trigger(doc_id, revision, head, false, TriggerPacing::Normal);
             }
             return;
         }
@@ -921,7 +944,13 @@ impl Engine {
                 if let Some(c) = self.cursor.clone() {
                     if !c.has_selection && !c.multi_cursor {
                         self.last_error = None;
-                        self.schedule_trigger(c.document, c.revision, c.position, true, true);
+                        self.schedule_trigger(
+                            c.document,
+                            c.revision,
+                            c.position,
+                            true,
+                            TriggerPacing::Fast,
+                        );
                     }
                 }
             }
@@ -940,13 +969,40 @@ impl Engine {
         self.update_status();
     }
 
+    fn has_attached_lsp(&self, document: u64) -> bool {
+        matches!(
+            self.lsp_servers.get(&document),
+            Some(LspServerLookup::Attached(_))
+        )
+    }
+
+    fn classify_trigger_pacing(
+        &self,
+        document: u64,
+        position: Position,
+        inserted: &str,
+    ) -> TriggerPacing {
+        if is_fast_trigger(inserted) {
+            return TriggerPacing::Fast;
+        }
+        if self.has_attached_lsp(document)
+            && self
+                .docs
+                .get(document)
+                .is_some_and(|doc| is_lsp_yield_trigger(doc, position, inserted))
+        {
+            return TriggerPacing::SuppressForLsp;
+        }
+        TriggerPacing::Normal
+    }
+
     fn schedule_trigger(
         &mut self,
         document: u64,
         revision: u64,
         position: Position,
         manual: bool,
-        fast_trigger: bool,
+        pacing: TriggerPacing,
     ) {
         if !self.ghost_supported {
             return;
@@ -974,12 +1030,25 @@ impl Engine {
         if !manual && self.config.is_language_disabled(&doc.language) {
             return;
         }
+        if !manual && pacing == TriggerPacing::SuppressForLsp {
+            self.pending_trigger = None;
+            log_debug!(
+                "auto-trigger suppressed (lsp): doc={} rev={} pos={}:{}",
+                document,
+                revision,
+                position.line,
+                position.column,
+            );
+            self.prefetch_lsp_context(document, revision, position);
+            return;
+        }
         let delay_ms = if manual {
             0
-        } else if fast_trigger {
-            (self.config.debounce_ms * 3 / 4).max(120)
         } else {
-            self.config.debounce_ms
+            match pacing {
+                TriggerPacing::Fast => (self.config.debounce_ms * 3 / 4).max(120),
+                TriggerPacing::Normal | TriggerPacing::SuppressForLsp => self.config.debounce_ms,
+            }
         };
         self.pending_trigger = Some(PendingTrigger {
             document,
@@ -1336,13 +1405,40 @@ impl Engine {
 
 fn is_fast_trigger(inserted: &str) -> bool {
     inserted.ends_with('\n')
-        || inserted.ends_with('.')
-        || inserted.ends_with(':')
         || inserted.ends_with('(')
         || inserted.ends_with('{')
         || inserted.ends_with('=')
         || inserted.ends_with(',')
-        || inserted.ends_with("->")
+}
+
+fn is_lsp_yield_trigger(doc: &DocumentState, position: Position, inserted: &str) -> bool {
+    if inserted.ends_with('.') || inserted.ends_with(':') || inserted.ends_with("->") {
+        return true;
+    }
+    if inserted.ends_with('>') && line_prefix_ends_with(doc, position, "->") {
+        return true;
+    }
+    let mut chars = inserted.chars();
+    matches!((chars.next(), chars.next()), (Some(c), None) if c.is_alphanumeric() || c == '_')
+}
+
+fn line_prefix_ends_with(doc: &DocumentState, position: Position, suffix: &str) -> bool {
+    let suffix_chars = suffix.chars().count();
+    let Some(cursor) = doc.position_to_char(position) else {
+        return false;
+    };
+    let line_idx = position.line.saturating_sub(1);
+    if line_idx >= doc.rope.len_lines() {
+        return false;
+    }
+    let line_start = doc.rope.line_to_char(line_idx);
+    if cursor < line_start + suffix_chars {
+        return false;
+    }
+    doc.rope
+        .slice(cursor - suffix_chars..cursor)
+        .chars()
+        .eq(suffix.chars())
 }
 
 fn extract_workspace_root(params: &Value) -> Option<PathBuf> {

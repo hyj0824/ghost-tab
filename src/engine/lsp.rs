@@ -13,7 +13,7 @@ use crate::rpc::Position;
 use super::{Engine, PendingRpcRequest};
 
 /// Cooldown before re-probing `winc/lspServers` on a document that previously reported none.
-const LSP_RECHECK_COOLDOWN: Duration = Duration::from_secs(30);
+const LSP_RECHECK_COOLDOWN: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Clone)]
 pub(super) enum LspServerLookup {
