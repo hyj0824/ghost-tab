@@ -6,7 +6,7 @@
   "id": "hyj0824.ghost-tab",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "winc": ">=0.4.0",
   "platforms": [
     "macos",

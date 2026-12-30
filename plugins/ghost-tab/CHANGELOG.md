@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+### Improvements & Fixes
+- **Yield `Tab` to Attached LSP Completions**: On documents with an active LSP server, GhostTab now suppresses auto-triggering and clears leftover ghost text when typing member/path triggers (`.`, `:`, `->`) or single-character identifier prefixes so it no longer competes with LSP completion popups for `Tab`. Structural boundaries (`\n`, `(`, `{`, `=`, `,`, space) and manual `Alt+\` / `Option+\` triggers remain responsive, and initial LSP re-probe cooldown is shortened from 30s to 5s.
+- **Auto-Paired Delimiter & Multi-Line Block Handling**: Completions now stop strictly before an unmatched closing delimiter (`)`, `]`, `}`) already sitting after the cursor on the same line, preserve inner block closing braces during suffix deduplication, keep a clean trailing newline before auto-paired `{|}` / `(|)` / `[|]`, recognize auto-paired `"{}"` / `"()"` as fast triggers, and clear `awaiting_selection_for` on `winc/ghostTextAccepted`.
+- **More Reliable `.ghosttabignore` Reload & Windows Compatibility**: `.ghosttabignore` hot reload now compares file content directly instead of relying on `mtime`, and Windows builds statically link the MSVC CRT (`+crt-static`) to avoid missing `VCRUNTIME140.dll` errors.
+
 ## 0.3.1
 
 ### Security & Fixes
