@@ -38,34 +38,34 @@
     ],
     "binaries": {
       "macos-arm64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-macos-arm64.zip",
-        "sha256": "d1ae2cb407710dfc09d29cd1eeb3d95ae5fc0568ab4f5fb465048f630e7fd172",
-        "size": 1297162
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-macos-arm64.zip",
+        "sha256": "b29e3e1b09ecc495bf6461bcd8d3d6e77475070213f8e727a9f454edabc374fe",
+        "size": 1300154
       },
       "macos-x64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-macos-x64.zip",
-        "sha256": "e2d031a31069262c090c39efdfd8c0c7428327f1affc270b2d866ca6c1089a56",
-        "size": 1367305
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-macos-x64.zip",
+        "sha256": "4f4028759f5981b5ea5ef4ba4eae846399c2e1e419483f4dcb702d5ef860ea45",
+        "size": 1370502
       },
       "linux-x64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-linux-x64.zip",
-        "sha256": "0a3e46212e031ed4d891c3d45a1dbecfb0e0770ce8c699108b4328020b206b5a",
-        "size": 1401417
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-linux-x64.zip",
+        "sha256": "7aa9894e3580bf613ea328f6e325da2d14e3b0bb6d6c7fbf57459f52e0e469ed",
+        "size": 1405632
       },
       "linux-arm64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-linux-arm64.zip",
-        "sha256": "ce897cf317978c35810b209083c6ee925a03d77a55d5139c105713daa9bd0687",
-        "size": 1318937
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-linux-arm64.zip",
+        "sha256": "2e95a03140feb50390f937b1004eef8555e54faf2dde02c40b6dbf9a80b450f7",
+        "size": 1322457
       },
       "windows-x64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-windows-x64.zip",
-        "sha256": "39cf9c0355cd81e7f8b35730a0b084be65a6cd07fa1f0da1f79b1919919690af",
-        "size": 1411700
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-windows-x64.zip",
+        "sha256": "ab78e3e9091c3f097f770687ee68ff5d8e39ef37b1dfff9157556e16f5d4e8ba",
+        "size": 1481451
       },
       "windows-arm64": {
-        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.1/ghost-tab-bin-0.3.1-windows-arm64.zip",
-        "sha256": "87e6310ca661c3275b40cc25267636aaff24eab537b85a78bc700425eb051786",
-        "size": 1352767
+        "url": "https://github.com/hyj0824/ghost-tab/releases/download/v0.3.2/ghost-tab-bin-0.3.2-windows-arm64.zip",
+        "sha256": "37efd7cfb0e1cf25130a8e1c8a6ce925590caeb178da20f1a5e9a29eddf26393",
+        "size": 1410572
       }
     }
   },
