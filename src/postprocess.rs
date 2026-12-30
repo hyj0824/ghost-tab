@@ -124,31 +124,18 @@ pub fn clean_completion(
         }
     }
 
-    let closer_on_line = suffix_leading_closer(suffix).is_some();
-
     // Stop runaway repetitive lines (3+ identical consecutive non-empty lines).
     text = truncate_line_repetitions(&text);
-
-    // Never cross past an auto-paired closing delimiter (`)`, `]`, `}`) right after the cursor.
-    text = truncate_at_suffix_closer(&text, suffix);
 
     // Trim overlap against suffix start (both same-line closing tokens and duplicated next line).
     text = trim_suffix_overlap(&text, suffix);
 
-    // Trim trailing blank lines on multi-line suggestions, or keep a newline before an
-    // auto-paired closing delimiter on the same line (e.g. `{|}`) so `}` lands on its own line.
+    // Trim trailing blank lines on multi-line suggestions.
     if text.contains('\n') {
         while text.ends_with("\n\n") {
             text.pop();
         }
-        if closer_on_line && text.trim_start_matches([' ', '\t']).starts_with('\n') {
-            if !text.rsplit('\n').next().unwrap_or("").trim().is_empty() {
-                text.push('\n');
-            }
-        } else if !closer_on_line
-            && text.ends_with('\n')
-            && text.trim_end_matches('\n').contains('\n')
-        {
+        if text.ends_with('\n') && text.trim_end_matches('\n').contains('\n') {
             text = text.trim_end_matches('\n').to_owned();
         }
     }
@@ -211,60 +198,6 @@ fn truncate_line_repetitions(text: &str) -> String {
     }
 
     out.join("\n")
-}
-
-fn suffix_leading_closer(suffix: &str) -> Option<char> {
-    suffix
-        .split(['\r', '\n'])
-        .next()
-        .unwrap_or("")
-        .trim_start()
-        .chars()
-        .next()
-        .filter(|c| matches!(c, ')' | ']' | '}'))
-}
-
-fn truncate_at_suffix_closer(completion: &str, suffix: &str) -> String {
-    let Some(close) = suffix_leading_closer(suffix) else {
-        return completion.to_owned();
-    };
-    let open = match close {
-        ')' => '(',
-        ']' => '[',
-        '}' => '{',
-        _ => unreachable!(),
-    };
-    let mut depth = 0usize;
-    let mut in_double = false;
-    let mut escaped = false;
-    for (idx, ch) in completion.char_indices() {
-        if in_double {
-            if escaped {
-                escaped = false;
-            } else if ch == '\\' {
-                escaped = true;
-            } else if ch == '"' {
-                in_double = false;
-            }
-            continue;
-        }
-        if ch == '"' {
-            in_double = true;
-        } else if ch == open {
-            depth += 1;
-        } else if ch == close {
-            if depth == 0 {
-                let head = &completion[..idx];
-                return if head.trim().is_empty() {
-                    String::new()
-                } else {
-                    head.to_owned()
-                };
-            }
-            depth -= 1;
-        }
-    }
-    completion.to_owned()
 }
 
 fn trim_suffix_overlap(completion: &str, suffix: &str) -> String {
@@ -555,28 +488,21 @@ mod tests {
             Some("\"ok\"")
         );
 
-        // Duplicate next line on multi-line completion is still trimmed:
+        // Duplicate next line on multi-line completion is still trimmed, while an inner block's
+        // balanced closing brace is preserved even when the outer block closes on the next line:
         assert_eq!(
             clean_completion("let a = 1;\nreturn a;", "\nreturn a;\n}", false, 16384, 64)
                 .as_deref(),
             Some("let a = 1;")
         );
-
-        // Auto-paired closing delimiters on the same line: never cross past them, never strip
-        // inner block closers, and keep a trailing newline before `{|}`:
+        let inner = "for (int v : g[u]) {\n    dfs1(v, u);\n}";
         assert_eq!(
-            clean_completion(") {\n    dfn[u] = ++tim;\n}", ")\n", false, 16384, 64),
-            None
+            clean_final_completion(inner, "\n}\n", false, 16384, 64).as_deref(),
+            Some(inner)
         );
         assert_eq!(
-            clean_completion("int u) {\n    dfn[u] = ++tim;\n}", ")\n", false, 16384, 64)
-                .as_deref(),
-            Some("int u")
-        );
-        let inner = "\n    for (int v : g[u]) {\n        dfs1(v, u);\n    }";
-        assert_eq!(
-            clean_final_completion(inner, "}\n", false, 16384, 64).as_deref(),
-            Some("\n    for (int v : g[u]) {\n        dfs1(v, u);\n    }\n")
+            clean_completion("')'", ")", true, 16384, 64).as_deref(),
+            Some("')'")
         );
     }
 

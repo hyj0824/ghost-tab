@@ -1410,7 +1410,6 @@ fn is_fast_trigger(inserted: &str) -> bool {
         || inserted.ends_with('{')
         || inserted.ends_with('=')
         || inserted.ends_with(',')
-        || matches!(inserted, "{}" | "()")
 }
 
 fn is_lsp_yield_trigger(doc: &DocumentState, position: Position, inserted: &str) -> bool {

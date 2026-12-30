@@ -366,10 +366,8 @@ pub fn truncate_incomplete_tail(completion: &str, suffix: &str) -> String {
         return completion.to_owned();
     }
     let suffix_first = suffix.lines().next().unwrap_or("").trim();
-    let preserve_closing_newline = matches!(suffix_first.chars().next(), Some(')' | ']' | '}'));
     let lines: Vec<&str> = completion.split('\n').collect();
     let mut keep = lines.len();
-    let mut trimmed_code_line = false;
 
     while keep > 1 {
         let last = lines[keep - 1].trim();
@@ -379,14 +377,9 @@ pub fn truncate_incomplete_tail(completion: &str, suffix: &str) -> String {
         }
         if is_truncated_tail_line(last, suffix_first) {
             keep -= 1;
-            trimmed_code_line = true;
         } else {
             break;
         }
-    }
-
-    if !trimmed_code_line && preserve_closing_newline {
-        return completion.to_owned();
     }
 
     lines[..keep].join("\n")

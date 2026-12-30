@@ -180,8 +180,7 @@ impl DocumentState {
         let line_trimmed_eol = line_str.trim_end_matches(['\r', '\n']);
         let after_cursor_on_line: String = line_trimmed_eol.chars().skip(col).collect();
 
-        let has_trailing_code = is_meaningful_trailing_code(&after_cursor_on_line);
-        let single_line = !allow_multiline || has_trailing_code;
+        let single_line = !allow_multiline || !after_cursor_on_line.trim().is_empty();
 
         Some(FimContext {
             prefix,
@@ -275,16 +274,6 @@ fn line_content_chars(line: ropey::RopeSlice<'_>) -> usize {
         len -= 1;
     }
     len
-}
-
-fn is_meaningful_trailing_code(rest_of_line: &str) -> bool {
-    let trimmed = rest_of_line.trim();
-    if trimmed.is_empty() {
-        return false;
-    }
-    !trimmed
-        .chars()
-        .all(|c| matches!(c, ')' | ']' | '}' | ';' | ',' | '"' | '\'' | '`'))
 }
 
 #[derive(Default)]
@@ -429,10 +418,23 @@ mod tests {
             .unwrap();
         let doc = store.get(id).unwrap();
 
-        let ctx_closing = doc
+        let ctx_eol = doc
+            .extract_fim_context(
+                Position {
+                    line: 2,
+                    column: 10,
+                },
+                4096,
+                1024,
+                true,
+            )
+            .unwrap();
+        assert!(!ctx_eol.single_line);
+
+        let ctx_before_closing = doc
             .extract_fim_context(Position { line: 2, column: 9 }, 4096, 1024, true)
             .unwrap();
-        assert!(!ctx_closing.single_line);
+        assert!(ctx_before_closing.single_line);
 
         let ctx_mid = doc
             .extract_fim_context(Position { line: 1, column: 4 }, 4096, 1024, true)
