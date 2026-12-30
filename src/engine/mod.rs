@@ -914,6 +914,7 @@ impl Engine {
     fn on_ghost_accepted(&mut self) {
         self.active_ghost = None;
         self.pending_trigger = None;
+        self.awaiting_selection_for = None;
         self.cancel_in_flight();
         self.last_error = None;
         self.update_status();
@@ -1409,6 +1410,7 @@ fn is_fast_trigger(inserted: &str) -> bool {
         || inserted.ends_with('{')
         || inserted.ends_with('=')
         || inserted.ends_with(',')
+        || matches!(inserted, "{}" | "()")
 }
 
 fn is_lsp_yield_trigger(doc: &DocumentState, position: Position, inserted: &str) -> bool {
