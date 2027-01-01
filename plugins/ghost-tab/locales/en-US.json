@@ -1,6 +1,6 @@
 {
   "plugin.name": "GhostTab",
-  "plugin.description": "Fast FIM inline code completion with cross-file context.",
+  "plugin.description": "Fast Copilot-like Tab completion with FIM and cross-file context.",
   "setting.provider.title": "Provider",
   "setting.provider.description": "FIM completion backend. Choose Ollama for offline local use.",
   "setting.provider.option.deepseek": "DeepSeek",

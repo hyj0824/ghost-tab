@@ -1,6 +1,6 @@
 # GhostTab 幽灵补全
 
-面向 [Winc](https://github.com/DEEIX-AI/Winc)（`>= 0.4.0`）的高速、轻量 FIM（Fill-in-the-Middle）行内幽灵代码补全插件。
+面向 [Winc](https://github.com/DEEIX-AI/Winc)（`>= 0.4.0`）的高速轻量类 Copilot FIM 行内 Tab 补全插件。
 
 [English](./README.md) · [更新日志](./CHANGELOG.md) · [许可证](./LICENSE) · [源码与贡献](https://github.com/hyj0824/ghost-tab)
 

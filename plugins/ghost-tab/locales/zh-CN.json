@@ -1,6 +1,6 @@
 {
   "plugin.name": "GhostTab 幽灵补全",
-  "plugin.description": "轻量高速的 FIM 行内代码补全插件，支持跨文件上下文。",
+  "plugin.description": "轻量高速的类 Copilot FIM Tab 补全插件，支持跨文件上下文。",
   "setting.provider.title": "服务商",
   "setting.provider.description": "选择 FIM 补全后端，离线本地运行可选 Ollama。",
   "setting.provider.option.deepseek": "DeepSeek",

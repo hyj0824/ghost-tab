@@ -5,7 +5,7 @@
 <h1 align="center">GhostTab 幽灵补全</h1>
 
 <p align="center">
-  面向 <a href="https://github.com/DEEIX-AI/Winc">Winc</a>（<code>&gt;= 0.4.0</code>）的高速、轻量 FIM（Fill-in-the-Middle）行内幽灵代码补全插件。
+  面向 <a href="https://github.com/DEEIX-AI/Winc">Winc</a>（<code>&gt;= 0.4.0</code>）的高速轻量类 Copilot FIM 行内 Tab 补全插件。
 </p>
 
 <p align="center">

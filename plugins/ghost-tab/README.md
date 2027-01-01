@@ -1,6 +1,6 @@
 # GhostTab
 
-Fast, lightweight Fill-in-the-Middle (FIM) inline ghost-text code completion for [Winc](https://github.com/DEEIX-AI/Winc) (`>= 0.4.0`).
+Fast, lightweight Copilot-like Tab completion powered by FIM for [Winc](https://github.com/DEEIX-AI/Winc) (`>= 0.4.0`).
 
 [中文文档](./README.zh-CN.md) · [Changelog](./CHANGELOG.md) · [License](./LICENSE) · [Source & Contributing](https://github.com/hyj0824/ghost-tab)
 

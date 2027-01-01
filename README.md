@@ -5,7 +5,7 @@
 <h1 align="center">GhostTab</h1>
 
 <p align="center">
-  Fast, lightweight Fill-in-the-Middle (FIM) inline ghost-text code completion for <a href="https://github.com/DEEIX-AI/Winc">Winc</a> (<code>&gt;= 0.4.0</code>).
+  Fast, lightweight Copilot-like Tab completion powered by FIM for <a href="https://github.com/DEEIX-AI/Winc">Winc</a> (<code>&gt;= 0.4.0</code>).
 </p>
 
 <p align="center">
