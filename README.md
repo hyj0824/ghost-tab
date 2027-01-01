@@ -17,6 +17,10 @@
   <a href="./README.zh-CN.md">中文文档</a> · <a href="./plugins/ghost-tab/README.md">Plugin Package</a> · <a href="./plugins/ghost-tab/CHANGELOG.md">Changelog</a> · <a href="./CONTRIBUTING.md">Contributing</a>
 </p>
 
+<p align="center">
+  <img src="./assets/demo.gif" width="840" alt="GhostTab inline Tab completion demo in Winc" />
+</p>
+
 ## Highlights
 
 - **Multi-Provider & Offline Ready**: Built-in support for **DeepSeek FIM**, **Mistral Codestral**, **Ollama (Local)**, and any OpenAI-compatible FIM endpoint.

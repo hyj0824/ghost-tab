@@ -17,6 +17,10 @@
   <a href="./README.md">English</a> · <a href="./plugins/ghost-tab/README.zh-CN.md">插件包文档</a> · <a href="./plugins/ghost-tab/CHANGELOG.md">更新日志</a> · <a href="./CONTRIBUTING.md">贡献指南</a>
 </p>
 
+<p align="center">
+  <img src="./assets/demo.gif" width="840" alt="GhostTab 在 Winc 中的行内 Tab 补全演示" />
+</p>
+
 ## 核心特性
 
 - **多服务商与离线本地运行**：内置支持 **DeepSeek FIM**、**Mistral Codestral**、**Ollama（本地）** 以及任意 OpenAI 兼容 FIM 接口。
